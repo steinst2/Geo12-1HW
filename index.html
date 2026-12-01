@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12-1 Homework: Probability</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #eef2f6;
+    --grid: #d6e0ea;
+    --ink: #1b2a41;
+    --ink-soft: #4a5a72;
+    --card: #ffffff;
+    --rule: #c3cfdc;
+    --pen: #c8323b;
+    --pen-soft: #fbe9ea;
+    --mark: #fff27a;
+    --shape: #1b2a41;
+    --shape-fill: #dbe7f3;
+    --shape-hi: #f7c948;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #121a26;
+      --grid: #1c2737;
+      --ink: #e8eef6;
+      --ink-soft: #a6b4c8;
+      --card: #18222f;
+      --rule: #2c3b50;
+      --pen: #ff7a80;
+      --pen-soft: #3a1f25;
+      --mark: #6b5f12;
+      --shape: #dce6f2;
+      --shape-fill: #243449;
+      --shape-hi: #b88d14;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    font-family: "Atkinson Hyperlegible", Verdana, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; border-radius: 4px; }
+
+  .layout {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  /* Header */
+  header.top {
+    grid-column: 1 / -1;
+    border-bottom: 3px solid var(--ink);
+    padding-bottom: 1.25rem;
+  }
+  .lesson-code {
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(3.5rem, 11vw, 7.5rem);
+    line-height: .85;
+    letter-spacing: -.03em;
+    margin: 0;
+  }
+  .lesson-title {
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    margin: .5rem 0 .75rem;
+  }
+  .how {
+    max-width: 60ch;
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  /* Nav */
+  nav.sections { position: sticky; top: 1.5rem; align-self: start; }
+  nav.sections h2 {
+    font-size: 1rem; margin: 0 0 .5rem; color: var(--ink-soft); font-weight: 700;
+  }
+  nav.sections ol { list-style: none; margin: 0; padding: 0; }
+  nav.sections a {
+    display: block;
+    text-decoration: none;
+    padding: .55rem .75rem;
+    border-left: 3px solid var(--rule);
+    font-weight: 700;
+  }
+  nav.sections a span { display: block; font-weight: 400; font-size: .9rem; color: var(--ink-soft); }
+  nav.sections a:hover, nav.sections a.active { border-left-color: var(--pen); background: var(--card); }
+
+  /* Sections */
+  main { min-width: 0; }
+  section.part { margin-bottom: 4rem; }
+  section.part > h2 {
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.6rem, 3.5vw, 2.25rem);
+    margin: 0 0 .25rem;
+    line-height: 1.1;
+  }
+  .topic { margin: 0 0 1rem; color: var(--ink-soft); }
+
+  .video-wrap {
+    background: #000;
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+    overflow: hidden;
+    aspect-ratio: 3 / 2;
+    margin-bottom: 1.5rem;
+  }
+  .video-wrap video { width: 100%; height: 100%; display: block; }
+
+  .problem {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 1.25rem 1.4rem 1.1rem;
+    margin-bottom: 1rem;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: .75rem;
+  }
+  .num {
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 1.6rem;
+    line-height: 1.1;
+    color: var(--pen);
+  }
+  .problem p { margin: 0 0 .6rem; max-width: 68ch; }
+  .problem ol.parts { margin: .25rem 0 .6rem; padding-left: 1.4rem; list-style: lower-alpha; }
+  .problem ol.parts li { margin-bottom: .25rem; }
+  .shared {
+    background: var(--card);
+    border-left: 4px solid var(--ink);
+    padding: .9rem 1.2rem;
+    margin: 0 0 1rem;
+    max-width: 75ch;
+  }
+  .shared strong { display: block; margin-bottom: .2rem; }
+
+  .work-box {
+    border: 2px solid var(--ink);
+    padding: .75rem 1rem;
+    display: inline-block;
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    margin: .25rem 0 .75rem;
+  }
+  .frac { display: inline-flex; flex-direction: column; text-align: center; vertical-align: middle; line-height: 1.15; margin: 0 .15em; }
+  .frac > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 .2em; }
+
+  figure.diagram { margin: .5rem 0 .75rem; max-width: 360px; }
+  figure.diagram svg { width: 100%; height: auto; display: block; }
+  .shape-line { stroke: var(--shape); fill: none; stroke-width: 2.5; }
+  .shape-fill { fill: var(--shape-fill); stroke: var(--shape); stroke-width: 2.5; }
+  .shape-hi { fill: var(--shape-hi); fill-opacity: .55; }
+  .dim { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+  svg text { fill: var(--ink); font-family: "Atkinson Hyperlegible", Verdana, sans-serif; font-size: 15px; }
+
+  details.answer { margin-top: .25rem; }
+  details.answer summary {
+    cursor: pointer;
+    display: inline-block;
+    font-weight: 700;
+    color: var(--pen);
+    padding: .3rem .7rem;
+    border: 2px solid var(--pen);
+    border-radius: 999px;
+    list-style: none;
+  }
+  details.answer summary::-webkit-details-marker { display: none; }
+  details.answer[open] summary { background: var(--pen); color: var(--card); }
+  .answer-body {
+    margin-top: .75rem;
+    padding: .8rem 1rem;
+    background: var(--pen-soft);
+    border-radius: 6px;
+    max-width: 68ch;
+  }
+  .answer-body p { margin: 0 0 .4rem; }
+  .answer-body p:last-child { margin-bottom: 0; }
+  mark { background: var(--mark); color: inherit; padding: 0 .2em; }
+
+  footer { grid-column: 1 / -1; color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 1.5rem; }
+    nav.sections { position: sticky; top: 0; z-index: 5; background: var(--paper); margin: 0 -1.25rem; padding: .5rem 1.25rem; border-bottom: 1px solid var(--rule); }
+    nav.sections h2 { display: none; }
+    nav.sections ol { display: flex; gap: .4rem; overflow-x: auto; }
+    nav.sections a { border-left: 0; border-bottom: 3px solid var(--rule); white-space: nowrap; padding: .4rem .6rem; }
+    nav.sections a span { display: none; }
+    nav.sections a:hover, nav.sections a.active { border-bottom-color: var(--pen); }
+    html { scroll-padding-top: 4rem; }
+    .problem { grid-template-columns: 1fr; }
+    .num { margin-bottom: .3rem; }
+  }
+  /* ---------- Guided examples ---------- */
+  .sub {
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 1.3rem;
+    margin: 2rem 0 .75rem;
+  }
+  .guided {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 1.4rem 1.5rem 1.2rem;
+    margin-bottom: 1.25rem;
+  }
+  .guided h3 {
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 1.25rem;
+    margin: 0 0 .5rem;
+  }
+  .guided .g-problem { margin: 0 0 .75rem; max-width: 68ch; }
+  .guided .g-progress { font-size: .9rem; color: var(--ink-soft); margin: 0 0 1rem; }
+  .g-steps { list-style: none; margin: 0; padding: 0; }
+  .g-step {
+    position: relative;
+    padding: 0 0 1.1rem 2.75rem;
+  }
+  .g-step::before {               /* the track line between step dots */
+    content: "";
+    position: absolute; left: .95rem; top: 2rem; bottom: 0;
+    width: 2px; background: var(--rule);
+  }
+  .g-step:last-child::before { display: none; }
+  .g-dot {
+    position: absolute; left: 0; top: 0;
+    width: 2rem; height: 2rem; border-radius: 50%;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: .95rem;
+    border: 2px solid var(--ink); background: var(--card); color: var(--ink);
+  }
+  .g-step.done .g-dot { background: var(--ink); color: var(--card); }
+  .g-step.done::before { background: var(--ink); }
+  .g-ask { margin: .2rem 0 .6rem; font-weight: 700; max-width: 64ch; }
+  .g-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .g-row input {
+    font: inherit; width: 9rem; padding: .45rem .6rem;
+    border: 2px solid var(--rule); border-radius: 6px;
+    background: var(--paper); color: var(--ink);
+  }
+  .g-row input:focus { border-color: var(--ink); outline: none; }
+  .g-btn {
+    font: inherit; font-weight: 700; cursor: pointer;
+    padding: .45rem .9rem; border-radius: 6px;
+    border: 2px solid var(--ink); background: var(--ink); color: var(--card);
+  }
+  .g-btn.quiet { background: transparent; color: var(--ink-soft); border-color: var(--rule); font-weight: 400; }
+  .g-choice {
+    font: inherit; cursor: pointer; text-align: left;
+    padding: .45rem .8rem; border-radius: 6px;
+    border: 2px solid var(--rule); background: var(--paper); color: var(--ink);
+  }
+  .g-choice:hover { border-color: var(--ink); }
+  .g-choice.right { border-color: #2f8a4c; background: #e3f4e8; color: #17402a; }
+  .g-choice.wrong { border-color: var(--pen); text-decoration: line-through; opacity: .75; }
+  @media (prefers-color-scheme: dark) { .g-choice.right { background: #17402a; color: #d6f5e0; } }
+  .g-feedback { margin: .5rem 0 0; min-height: 1.2em; font-size: .97rem; }
+  .g-feedback.no { color: var(--pen); }
+  .g-explain {
+    margin-top: .6rem; padding: .6rem .85rem;
+    background: var(--paper); border-left: 4px solid #2f8a4c; border-radius: 4px;
+    max-width: 64ch;
+  }
+  .g-explain .ok { font-weight: 700; color: #2f8a4c; }
+  @media (prefers-color-scheme: dark) { .g-explain .ok { color: #7fd69c; } }
+  .g-done {
+    margin-top: .25rem; padding: .9rem 1rem;
+    background: var(--pen-soft); border-radius: 6px; max-width: 68ch;
+  }
+  .g-done strong { display: block; margin-bottom: .2rem; }
+  .g-done .g-btn { margin-top: .6rem; }
+  .guided figure.diagram { margin-top: 0; }
+  .g-step.done .g-row .g-btn { display: none; }
+  .g-step.done .g-row input { opacity: .8; }
+  .g-row button:disabled { cursor: default; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <header class="top">
+    <p class="lesson-code">12-1</p>
+    <p class="lesson-title">Homework help: probability of events</p>
+    <p class="how">Each section starts with a guided example that walks you through a problem like the homework, one step at a time. Then try the homework problems on your own paper. If you get stuck, play the video, and open “Check your answer” to see if you got it.</p>
+  </header>
+
+  <nav class="sections" aria-label="Problem sets">
+    <h2>Jump to</h2>
+    <ol>
+      <li><a href="#p1">Problem 1<span>Overlapping events</span></a></li>
+      <li><a href="#p2-3">Problems 2–3<span>“Or” and “not”</span></a></li>
+      <li><a href="#p4-6">Problems 4–6<span>Area and dice</span></a></li>
+      <li><a href="#p7-10">Problems 7–10<span>Area and heights</span></a></li>
+      <li><a href="#p11-12">Problems 11–12<span>Targets and marbles</span></a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <!-- ============ PROBLEM 1 ============ -->
+    <section class="part" id="p1">
+      <h2>Problem 1</h2>
+      <p class="topic">Finding P(A or B) when the events overlap</p>
+      <div class="guided-slot" data-examples="ex1"></div>
+      <h3 class="sub">Homework problems and video</h3>
+      <div class="video-wrap">
+        <video controls preload="none" playsinline poster="images/HW_1.jpg">
+          <source src="videos/HW_1.mp4" type="video/mp4">
+          Your browser can’t play this video. <a href="videos/HW_1.mp4">Download it here.</a>
+        </video>
+      </div>
+
+      <article class="problem">
+        <div class="num">1</div>
+        <div>
+          <p>At Lincoln High School, 6 students are members of both the Chess Club and the Math Club. There are 20 students in the Math Club, 12 students in the Chess Club, and 400 students in the entire school.</p>
+          <p>Danielle calculated the probability that a student chosen at random belongs to the Chess Club or the Math Club. Explain her error.</p>
+          <div class="work-box">
+            Event C: Student is in Chess Club<br>
+            Event M: Student is in Math Club<br>
+            <i>P</i>(<i>C</i> or <i>M</i>) = <i>P</i>(<i>C</i>) + <i>P</i>(<i>M</i>)<br>
+            = <span class="frac"><span>12</span><span>400</span></span> + <span class="frac"><span>20</span><span>400</span></span>
+            = <span class="frac"><span>32</span><span>400</span></span> = 0.08
+          </div>
+          <details class="answer">
+            <summary>Check your answer</summary>
+            <div class="answer-body">
+              <p>The clubs overlap, so the events are not mutually exclusive. Danielle counted the 6 students who are in both clubs twice. She needed to subtract <i>P</i>(<i>C</i> and <i>M</i>).</p>
+              <p><i>P</i>(<i>C</i> or <i>M</i>) = 12/400 + 20/400 − 6/400 = 26/400 = <mark>0.065</mark></p>
+            </div>
+          </details>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============ PROBLEMS 2-3 ============ -->
+    <section class="part" id="p2-3">
+      <h2>Problems 2–3</h2>
+      <p class="topic">Overlapping events, mutually exclusive events, and complements</p>
+      <div class="guided-slot" data-examples="ex2"></div>
+      <h3 class="sub">Homework problems and video</h3>
+      <div class="video-wrap">
+        <video controls preload="none" playsinline poster="images/HW_2-3.jpg">
+          <source src="videos/HW_2-3.mp4" type="video/mp4">
+          Your browser can’t play this video. <a href="videos/HW_2-3.mp4">Download it here.</a>
+        </video>
+      </div>
+
+      <article class="problem">
+        <div class="num">2</div>
+        <div>
+          <p>The probability that Deshawn plays basketball (event <i>B</i>) after school is 20%. The probability that he talks to friends (event <i>T</i>) after school is 45%. He says that <i>P</i>(<i>B</i> or <i>T</i>) is 65%. Explain Deshawn’s error.</p>
+          <details class="answer">
+            <summary>Check your answer</summary>
+            <div class="answer-body">
+              <p>Deshawn just added the two probabilities, but the events are not mutually exclusive. He could play basketball <em>and</em> talk to friends on the same afternoon.</p>
+              <p>The correct formula is <i>P</i>(<i>B</i> or <i>T</i>) = <i>P</i>(<i>B</i>) + <i>P</i>(<i>T</i>) − <i>P</i>(<i>B</i> and <i>T</i>), so the answer is <mark>65% minus the chance he does both</mark>, which will be less than 65% unless the events never happen together.</p>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <article class="problem">
+        <div class="num">3</div>
+        <div>
+          <p>A bag contains 40 marbles. 8 are green and 2 are blue. You select one marble at random. What is the probability of each event?</p>
+          <ol class="parts">
+            <li>The marble is green or blue.</li>
+            <li>The marble is not green and not blue.</li>
+          </ol>
+          <details class="answer">
+            <summary>Check your answer</summary>
+            <div class="answer-body">
+              <p>a. A marble can’t be both colors, so add: 8/40 + 2/40 = 10/40 = <mark>1/4, or 25%</mark></p>
+              <p>b. This is the complement of part a: 1 − 1/4 = <mark>3/4, or 75%</mark> (30 of the 40 marbles)</p>
+            </div>
+          </details>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============ PROBLEMS 4-6 ============ -->
+    <section class="part" id="p4-6">
+      <h2>Problems 4–6</h2>
+      <p class="topic">Geometric probability and independent events</p>
+      <div class="guided-slot" data-examples="ex3 ex4"></div>
+      <h3 class="sub">Homework problems and video</h3>
+      <div class="video-wrap">
+        <video controls preload="none" playsinline poster="images/HW_4-6.jpg">
+          <source src="videos/HW_4-6.mp4" type="video/mp4">
+          Your browser can’t play this video. <a href="videos/HW_4-6.mp4">Download it here.</a>
+        </video>
+      </div>
+
+      <article class="problem">
+        <div class="num">4</div>
+        <div>
+          <p>A robot at a carnival booth randomly tosses a dart at a square target with 8 inch sides and a circle with a 3 inch radius in the middle. To the nearest whole percent, what is the probability that the dart will land in the circle?</p>
+          <figure class="diagram">
+            <svg viewBox="0 0 260 260" role="img" aria-label="A square, 8 inches on each side, with a circle of radius 3 inches in the middle">
+              <rect x="30" y="20" width="200" height="200" class="shape-line"/>
+              <circle cx="130" cy="120" r="75" class="shape-fill"/>
+              <line x1="130" y1="120" x2="205" y2="120" class="dim"/>
+              <circle cx="130" cy="120" r="3" fill="currentColor" style="fill:var(--ink)"/>
+              <text x="152" y="113">3 in.</text>
+              <line x1="30" y1="240" x2="230" y2="240" class="dim"/>
+              <text x="112" y="256">8 in.</text>
+            </svg>
+          </figure>
+          <details class="answer">
+            <summary>Check your answer</summary>
+            <div class="answer-body">
+              <p>Circle: π(3)² = 9π ≈ 28.27 in². Square: 8 × 8 = 64 in².</p>
+              <p><i>P</i> = 28.27 / 64 ≈ 0.4418 ≈ <mark>44%</mark></p>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <div class="shared">
+        <strong>For 5 and 6, assume that you roll a standard number cube two times.</strong>
+      </div>
+
+      <article class="problem">
+        <div class="num">5</div>
+        <div>
+          <p>What is the probability of rolling an even number on the first roll and a number less than 3 on the second roll?</p>
+          <details class="answer">
+            <summary>Check your answer</summary>
+            <div class="answer-body">
+              <p>The rolls are independent, so multiply. Even: {2, 4, 6} → 3/6 = 1/2. Less than 3: {1, 2} → 2/6 = 1/3.</p>
+              <p><i>P</i> = 1/2 × 1/3 = <mark>1/6 ≈ 17%</mark></p>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <article class="problem">
+        <div class="num">6</div>
+        <div>
+          <p>What is the probability of rolling an odd number on the first roll and a number greater than 3 on the second roll?</p>
+          <details class="answer">
+            <summary>Check your answer</summary>
+            <div class="answer-body">
+              <p>Odd: {1, 3, 5} → 3/6 = 1/2. Greater than 3: {4, 5, 6} → 3/6 = 1/2.</p>
+              <p><i>P</i> = 1/2 × 1/2 = <mark>1/4 = 25%</mark></p>
+            </div>
+          </details>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============ PROBLEMS 7-10 ============ -->
+    <section class="part" id="p7-10">
+      <h2>Problems 7–10</h2>
+      <p class="topic">Geometric probability and “or” / “and” with counts</p>
+      <div class="guided-slot" data-examples="ex5 ex6"></div>
+      <h3 class="sub">Homework problems and video</h3>
+      <div class="video-wrap">
+        <video controls preload="none" playsinline poster="images/HW_7-10.jpg">
+          <source src="videos/HW_7-10.mp4" type="video/mp4">
+          Your browser can’t play this video. <a href="videos/HW_7-10.mp4">Download it here.</a>
+        </video>
+      </div>
+
+      <article class="problem">
+        <div class="num">7</div>
+        <div>
+          <p>Hana is playing a virtual reality game in which she must toss a disc to land on the largest triangular section of the board. If the disc is equally likely to land anywhere on the board, what is the probability that she will succeed? Explain.</p>
+          <figure class="diagram">
+            <svg viewBox="0 0 300 250" role="img" aria-label="A 50 by 40 centimeter rectangle split into three triangles by two segments from a point on the top side to the two bottom corners">
+              <line x1="20" y1="18" x2="250" y2="18" class="dim"/>
+              <text x="115" y="12">50 cm</text>
+              <polygon points="20,214 250,214 215,30" class="shape-hi"/>
+              <rect x="20" y="30" width="230" height="184" class="shape-line"/>
+              <line x1="215" y1="30" x2="20" y2="214" class="shape-line"/>
+              <line x1="215" y1="30" x2="250" y2="214" class="shape-line"/>
+              <line x1="266" y1="30" x2="266" y2="214" class="dim"/>
+              <text x="252" y="232">40 cm</text>
+            </svg>
+          </figure>
+          <details class="answer">
+            <summary>Check your answer</summary>
+            <div class="answer-body">
+              <p>The largest triangle (shaded) uses the whole 50 cm bottom edge as its base, and its height is the full 40 cm height of the board.</p>
+              <p>Triangle: ½ × 50 × 40 = 1,000 cm². Board: 50 × 40 = 2,000 cm².</p>
+              <p><i>P</i> = 1,000 / 2,000 = <mark>1/2 = 50%</mark>. The other two triangles share the remaining half, so this one is the largest.</p>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <div class="shared">
+        <strong>For 8–10, find the probabilities described.</strong>
+        In a class of 25 students, 8 students have heights less than 65 inches and 10 students have heights of more than 69 inches.
+      </div>
+
+      <article class="problem">
+        <div class="num">8</div>
+        <div>
+          <p><i>P</i>(less than 65 inches or greater than 69 inches)</p>
+          <details class="answer">
+            <summary>Check your answer</summary>
+            <div class="answer-body">
+              <p>No student can be in both groups, so add: 8/25 + 10/25 = <mark>18/25 = 72%</mark></p>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <article class="problem">
+        <div class="num">9</div>
+        <div>
+          <p><i>P</i>(greater than or equal to 65 inches)</p>
+          <details class="answer">
+            <summary>Check your answer</summary>
+            <div class="answer-body">
+              <p>This is the complement of “less than 65 inches”: 1 − 8/25 = <mark>17/25 = 68%</mark></p>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <article class="problem">
+        <div class="num">10</div>
+        <div>
+          <p><i>P</i>(greater than or equal to 65 inches and less than or equal to 69 inches)</p>
+          <details class="answer">
+            <summary>Check your answer</summary>
+            <div class="answer-body">
+              <p>These are the students left over: 25 − 8 − 10 = 7. Or use the complement of problem 8: 1 − 18/25.</p>
+              <p><i>P</i> = <mark>7/25 = 28%</mark></p>
+            </div>
+          </details>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============ PROBLEMS 11-12 ============ -->
+    <section class="part" id="p11-12">
+      <h2>Problems 11–12</h2>
+      <p class="topic">Overlapping areas and drawing with replacement</p>
+      <div class="guided-slot" data-examples="ex7 ex8"></div>
+      <h3 class="sub">Homework problems and video</h3>
+      <div class="video-wrap">
+        <video controls preload="none" playsinline poster="images/HW_11-12.jpg">
+          <source src="videos/HW_11-12.mp4" type="video/mp4">
+          Your browser can’t play this video. <a href="videos/HW_11-12.mp4">Download it here.</a>
+        </video>
+      </div>
+
+      <article class="problem">
+        <div class="num">11</div>
+        <div>
+          <p>A skydiver is equally likely to land at any point on a rectangular field. Two overlapping circular targets of radius 5 meters are marked on the field. To the nearest percent, what is the probability that the skydiver will land in one or both of the circles?</p>
+          <figure class="diagram">
+            <svg viewBox="0 0 320 240" role="img" aria-label="A 30 by 20 meter field with two overlapping circles of radius 5 meters; the overlap has an area of 30 square meters">
+              <line x1="20" y1="14" x2="290" y2="14" class="dim"/>
+              <text x="140" y="10">30 m</text>
+              <rect x="20" y="24" width="270" height="180" class="shape-line"/>
+              <line x1="304" y1="24" x2="304" y2="204" class="dim"/>
+              <text x="276" y="226">20 m</text>
+              <circle cx="128" cy="114" r="45" class="shape-fill" fill-opacity=".8"/>
+              <circle cx="182" cy="114" r="45" class="shape-fill" fill-opacity=".8"/>
+              <line x1="83" y1="114" x2="128" y2="114" class="dim"/>
+              <text x="92" y="108">5 m</text>
+              <line x1="182" y1="114" x2="227" y2="114" class="dim"/>
+              <text x="194" y="108">5 m</text>
+              <line x1="155" y1="114" x2="155" y2="178" class="dim"/>
+              <text x="132" y="196">30 m²</text>
+            </svg>
+          </figure>
+          <details class="answer">
+            <summary>Check your answer</summary>
+            <div class="answer-body">
+              <p>Each circle: π(5)² = 25π ≈ 78.54 m². The overlap (30 m²) gets counted twice if you just add, so subtract it once.</p>
+              <p>Target area: 78.54 + 78.54 − 30 ≈ 127.08 m². Field: 30 × 20 = 600 m².</p>
+              <p><i>P</i> = 127.08 / 600 ≈ 0.212 ≈ <mark>21%</mark></p>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <article class="problem">
+        <div class="num">12</div>
+        <div>
+          <p>Two marbles are chosen at random, one at a time from a box that contains 7 marbles, 5 red and 2 green.</p>
+          <ol class="parts">
+            <li>Find the probability of drawing 2 red marbles when the first marble is replaced before the second marble is chosen.</li>
+            <li>Determine whether the situation described is independent.</li>
+          </ol>
+          <details class="answer">
+            <summary>Check your answer</summary>
+            <div class="answer-body">
+              <p>a. 5/7 × 5/7 = <mark>25/49 ≈ 51%</mark></p>
+              <p>b. <mark>Yes, it’s independent.</mark> Because the first marble goes back in the box, the second draw still has 5 red out of 7. The first draw doesn’t change the probability of the second.</p>
+            </div>
+          </details>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <footer>12-1 Homework: probability of events</footer>
+</div>
+
+<script src="guided.js"></script>
+<script>
+  // Highlight the nav link for the section on screen
+  const links = [...document.querySelectorAll('nav.sections a')];
+  const byId = Object.fromEntries(links.map(a => [a.hash.slice(1), a]));
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(a => a.classList.remove('active'));
+        byId[e.target.id]?.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('section.part').forEach(s => io.observe(s));
+
+  // Pause other videos when one starts playing
+  const vids = [...document.querySelectorAll('video')];
+  vids.forEach(v => v.addEventListener('play', () => vids.forEach(o => { if (o !== v) o.pause(); })));
+</script>
+</body>
+</html>
